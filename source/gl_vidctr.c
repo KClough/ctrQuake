@@ -30,7 +30,7 @@ int		texture_extension_number = 1;
 
 float	gldepthmin, gldepthmax;
 
-cvar_t	gl_ztrick = {"gl_ztrick","1"};
+cvar_t	gl_ztrick = {"gl_ztrick","0"};	// 1: every other frame drops the viewmodel on picaGL
 
 const char *gl_vendor;
 const char *gl_renderer;
@@ -80,8 +80,36 @@ void GL_Init (void)
 }
 
 
+/*
+===============
+Stereoscopic 3D helpers for view.c (see V_RenderStereo)
+===============
+*/
+float VID_StereoSlider (void)
+{
+	return osGet3DSliderState ();
+}
+
+qboolean VID_StereoEnable (qboolean enable)
+{
+	return pglStereoEnable (enable) ? true : false;
+}
+
+void VID_StereoTarget (int eye)	// -1 left, +1 right, 0 both
+{
+	pglStereoTarget (eye < 0 ? PGL_STEREO_LEFT : eye > 0 ? PGL_STEREO_RIGHT : PGL_STEREO_BOTH);
+}
+
 void GL_BeginRendering (int *x, int *y, int *width, int *height)
 {
+#ifdef STEREO_TEST_TOOLS
+	{
+		void Test_DumpEyes (const u16 *left, const u16 *right, int stereo);
+		gspWaitForVBlank ();
+		Test_DumpEyes ((u16 *)gfxGetFramebuffer (GFX_TOP, GFX_LEFT, NULL, NULL),
+			(u16 *)gfxGetFramebuffer (GFX_TOP, GFX_RIGHT, NULL, NULL), gfxIs3D ());
+	}
+#endif
 	*x = *y = 0;
 	*width = 400;
 	*height = 240;

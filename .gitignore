@@ -1,0 +1,8 @@
+
+# Build output
+build/
+build-test/
+*.3dsx
+*.elf
+*.smdh
+*.map

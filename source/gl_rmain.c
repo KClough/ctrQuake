@@ -705,7 +705,32 @@ void R_DrawViewModel (void)
 
 	// hack the depth range to prevent view model from poking into walls
 	glDepthRange (gldepthmin, gldepthmin + 0.3*(gldepthmax-gldepthmin));
-	R_DrawAliasModel (currententity);
+	if (r_stereo_eye)
+	{
+		// move the gun with this eye, so it has no parallax of its own,
+		// and give it the projection shift that places it at
+		// STEREO_GUN_DEPTH: one solid gun in front of the screen.
+		// (No glPushMatrix on the projection: the gun vanishes with it.)
+		float	aspect = (float)r_refdef.vrect.width / r_refdef.vrect.height;
+		vec3_t	oldorg;
+
+		VectorCopy (currententity->origin, oldorg);
+		VectorMA (oldorg, r_stereo_eye * r_stereo_halfeye, vright, currententity->origin);
+		glMatrixMode (GL_PROJECTION);
+		glLoadIdentity ();
+		R_StereoFrustum (aspect, STEREO_GUN_DEPTH);
+		glMatrixMode (GL_MODELVIEW);
+
+		R_DrawAliasModel (currententity);
+
+		glMatrixMode (GL_PROJECTION);
+		glLoadIdentity ();
+		R_StereoFrustum (aspect, 0);
+		glMatrixMode (GL_MODELVIEW);
+		VectorCopy (oldorg, currententity->origin);
+	}
+	else
+		R_DrawAliasModel (currententity);
 	glDepthRange (gldepthmin, gldepthmax);
 }
 
@@ -770,7 +795,14 @@ void R_SetFrustum (void)
 {
 	int		i;
 
-	if (r_refdef.fov_x == 90) 
+	// stereo: each eye's off-axis frustum is turned by up to atan(halfeye/C)
+	// from the centered one, so cull with a slightly wider view
+	float	fov_x = r_refdef.fov_x, fov_y = r_refdef.fov_y;
+
+	if (r_stereo_eye)
+		fov_x += 2 * atan (r_stereo_halfeye / STEREO_CONVERGENCE) * 180 / M_PI + 1;
+
+	if (fov_x == 90)
 	{
 		// front side is visible
 
@@ -783,13 +815,13 @@ void R_SetFrustum (void)
 	else
 	{
 		// rotate VPN right by FOV_X/2 degrees
-		RotatePointAroundVector( frustum[0].normal, vup, vpn, -(90-r_refdef.fov_x / 2 ) );
+		RotatePointAroundVector( frustum[0].normal, vup, vpn, -(90-fov_x / 2 ) );
 		// rotate VPN left by FOV_X/2 degrees
-		RotatePointAroundVector( frustum[1].normal, vup, vpn, 90-r_refdef.fov_x / 2 );
+		RotatePointAroundVector( frustum[1].normal, vup, vpn, 90-fov_x / 2 );
 		// rotate VPN up by FOV_X/2 degrees
-		RotatePointAroundVector( frustum[2].normal, vright, vpn, 90-r_refdef.fov_y / 2 );
+		RotatePointAroundVector( frustum[2].normal, vright, vpn, 90-fov_y / 2 );
 		// rotate VPN down by FOV_X/2 degrees
-		RotatePointAroundVector( frustum[3].normal, vright, vpn, -( 90 - r_refdef.fov_y / 2 ) );
+		RotatePointAroundVector( frustum[3].normal, vright, vpn, -( 90 - fov_y / 2 ) );
 	}
 
 	for (i=0 ; i<4 ; i++)
@@ -858,6 +890,38 @@ void MYgluPerspective( GLdouble fovy, GLdouble aspect,
 
 /*
 =============
+R_StereoFrustum
+
+gluPerspective (fov_y, aspect, 4, 4096), shifted sideways per eye. With the
+eye moved by eye*halfeye, centering the frustum at -eye*halfeye*near/C puts
+points C units ahead at the same screen position in both eyes.
+
+For the weapon, gundepth > 0: the gun is drawn as if attached to the eye (no
+parallax of its own) and the shift is chosen so it appears at gundepth.
+=============
+*/
+
+void R_StereoFrustum (float aspect, float gundepth)
+{
+	float	znear = 4, ymax, xmax, shift = 0;
+
+	ymax = znear * tan (r_refdef.fov_y * M_PI / 360.0);
+	xmax = ymax * aspect;
+
+	if (r_stereo_eye)
+	{
+		if (gundepth > 0)
+			shift = r_stereo_eye * r_stereo_halfeye * znear *
+				(1.0f / gundepth - 1.0f / STEREO_CONVERGENCE);
+		else
+			shift = -r_stereo_eye * r_stereo_halfeye * znear / STEREO_CONVERGENCE;
+	}
+
+	glFrustum (-xmax + shift, xmax + shift, -ymax, ymax, znear, 4096);
+}
+
+/*
+=============
 R_SetupGL
 =============
 */
@@ -901,7 +965,7 @@ void R_SetupGL (void)
 	glViewport (glx + x, gly + y2, w, h);
     screenaspect = (float)r_refdef.vrect.width/r_refdef.vrect.height;
     
-    gluPerspective (r_refdef.fov_y,  screenaspect,  4,  4096);
+	R_StereoFrustum (screenaspect, 0);
 
 	if (mirror)
 	{
