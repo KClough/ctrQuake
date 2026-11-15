@@ -644,6 +644,8 @@ void R_DrawEntitiesOnList (void)
 R_DrawViewModel
 =============
 */
+void R_LoadViewMatrix (void);
+
 void R_DrawViewModel (void)
 {
 	float		ambient[4], diffuse[4];
@@ -707,26 +709,25 @@ void R_DrawViewModel (void)
 	glDepthRange (gldepthmin, gldepthmin + 0.3*(gldepthmax-gldepthmin));
 	if (r_stereo_eye)
 	{
-		// move the gun with this eye, so it has no parallax of its own,
-		// and give it the projection shift that places it at
-		// STEREO_GUN_DEPTH: one solid gun in front of the screen.
-		// (No glPushMatrix on the projection: the gun vanishes with it.)
-		float	aspect = (float)r_refdef.vrect.width / r_refdef.vrect.height;
+		// Move the gun with this eye, so it has no parallax of its own,
+		// then shear eye space (x += k*z) so the whole gun shifts the same
+		// number of pixels: with k = eye*halfeye/STEREO_GUN_DEPTH it appears
+		// at STEREO_GUN_DEPTH, one solid gun just in front of the screen.
+		// (Swapping the projection instead makes picaGL drop the gun.)
+		GLfloat	shear[16] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
 		vec3_t	oldorg;
 
+		shear[8] = r_stereo_eye * r_stereo_halfeye / STEREO_GUN_DEPTH;
 		VectorCopy (currententity->origin, oldorg);
 		VectorMA (oldorg, r_stereo_eye * r_stereo_halfeye, vright, currententity->origin);
-		glMatrixMode (GL_PROJECTION);
+		glPushMatrix ();
 		glLoadIdentity ();
-		R_StereoFrustum (aspect, STEREO_GUN_DEPTH);
-		glMatrixMode (GL_MODELVIEW);
+		glMultMatrixf (shear);
+		R_LoadViewMatrix ();
 
 		R_DrawAliasModel (currententity);
 
-		glMatrixMode (GL_PROJECTION);
-		glLoadIdentity ();
-		R_StereoFrustum (aspect, 0);
-		glMatrixMode (GL_MODELVIEW);
+		glPopMatrix ();
 		VectorCopy (oldorg, currententity->origin);
 	}
 	else
@@ -895,13 +896,10 @@ R_StereoFrustum
 gluPerspective (fov_y, aspect, 4, 4096), shifted sideways per eye. With the
 eye moved by eye*halfeye, centering the frustum at -eye*halfeye*near/C puts
 points C units ahead at the same screen position in both eyes.
-
-For the weapon, gundepth > 0: the gun is drawn as if attached to the eye (no
-parallax of its own) and the shift is chosen so it appears at gundepth.
 =============
 */
 
-void R_StereoFrustum (float aspect, float gundepth)
+void R_StereoFrustum (float aspect)
 {
 	float	znear = 4, ymax, xmax, shift = 0;
 
@@ -909,15 +907,26 @@ void R_StereoFrustum (float aspect, float gundepth)
 	xmax = ymax * aspect;
 
 	if (r_stereo_eye)
-	{
-		if (gundepth > 0)
-			shift = r_stereo_eye * r_stereo_halfeye * znear *
-				(1.0f / gundepth - 1.0f / STEREO_CONVERGENCE);
-		else
-			shift = -r_stereo_eye * r_stereo_halfeye * znear / STEREO_CONVERGENCE;
-	}
+		shift = -r_stereo_eye * r_stereo_halfeye * znear / STEREO_CONVERGENCE;
 
 	glFrustum (-xmax + shift, xmax + shift, -ymax, ymax, znear, 4096);
+}
+
+/*
+=============
+R_LoadViewMatrix
+
+Multiplies the current modelview by the view transform for r_refdef.
+=============
+*/
+void R_LoadViewMatrix (void)
+{
+    glRotatef (-90,  1, 0, 0);	    // put Z going up
+    glRotatef (90,  0, 0, 1);	    // put Z going up
+    glRotatef (-r_refdef.viewangles[2],  1, 0, 0);
+    glRotatef (-r_refdef.viewangles[0],  0, 1, 0);
+    glRotatef (-r_refdef.viewangles[1],  0, 0, 1);
+    glTranslatef (-r_refdef.vieworg[0],  -r_refdef.vieworg[1],  -r_refdef.vieworg[2]);
 }
 
 /*
@@ -965,7 +974,7 @@ void R_SetupGL (void)
 	glViewport (glx + x, gly + y2, w, h);
     screenaspect = (float)r_refdef.vrect.width/r_refdef.vrect.height;
     
-	R_StereoFrustum (screenaspect, 0);
+	R_StereoFrustum (screenaspect);
 
 	if (mirror)
 	{
@@ -981,12 +990,7 @@ void R_SetupGL (void)
 	glMatrixMode(GL_MODELVIEW);
     glLoadIdentity ();
 
-    glRotatef (-90,  1, 0, 0);	    // put Z going up
-    glRotatef (90,  0, 0, 1);	    // put Z going up
-    glRotatef (-r_refdef.viewangles[2],  1, 0, 0);
-    glRotatef (-r_refdef.viewangles[0],  0, 1, 0);
-    glRotatef (-r_refdef.viewangles[1],  0, 0, 1);
-    glTranslatef (-r_refdef.vieworg[0],  -r_refdef.vieworg[1],  -r_refdef.vieworg[2]);
+	R_LoadViewMatrix ();
 
 	glGetFloatv (GL_MODELVIEW_MATRIX, r_world_matrix);
 
