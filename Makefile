@@ -41,14 +41,14 @@ CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:=  -lpicaGL -lctru -lm
+LIBS	:=  -lpicaGL -lvorbisidec -logg -lctru -lm
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
 PICAGL	?= $(TOPDIR)/../picaGL
-LIBDIRS	:= $(CTRULIB) $(PICAGL)
+LIBDIRS	:= $(CTRULIB) $(PICAGL) $(DEVKITPRO)/portlibs/3ds
 
 
 #---------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ COMMON_OBJS =	test_tools.c chase.c \
 				snd_mem.c \
 				snd_ctr.c \
 				in_ctr.c \
-				cd_null.c \
+				cd_ctr.c \
 				gl_draw.c \
 				gl_mesh.c \
 				gl_model.c \
