@@ -95,9 +95,9 @@ qboolean VID_StereoEnable (qboolean enable)
 	return pglStereoEnable (enable) ? true : false;
 }
 
-void VID_StereoTarget (int eye)	// -1 left, +1 right, 0 both
+void VID_StereoTarget (int eye)	// -1 left, +1 right
 {
-	pglStereoTarget (eye < 0 ? PGL_STEREO_LEFT : eye > 0 ? PGL_STEREO_RIGHT : PGL_STEREO_BOTH);
+	pglStereoTarget (eye > 0 ? PGL_STEREO_RIGHT : PGL_STEREO_LEFT);
 }
 
 void GL_BeginRendering (int *x, int *y, int *width, int *height)

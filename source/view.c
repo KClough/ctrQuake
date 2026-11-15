@@ -999,13 +999,13 @@ off-axis projection (gl_rmain.c R_SetupGL) whose frusta meet STEREO_CONVERGENCE
 units ahead: that distance is at screen depth, the world goes behind it and
 only nearby things come out. No toe-in, so there is no vertical disparity.
 
-The weapon is drawn as if attached to each eye, with its own projection shift
+The weapon is drawn as if attached to each eye, with eye space sheared
 (R_DrawViewModel), so both eyes see an identical gun placed at
 STEREO_GUN_DEPTH, just in front of the screen, instead of a gun ~15 units
 away seen from two angles (a double image).
 
-After both eyes, draws go to both eye buffers, so the HUD, menus, console and
-crosshair are drawn once and sit at screen depth.
+The HUD, menus, console and crosshair are then drawn once per eye by
+SCR_UpdateScreen, shifted r_stereo_hud pixels apart, in front of the gun.
 ==================
 */
 cvar_t	r_stereo_depth = {"r_stereo_depth", "3", true};	// 0 = off, 1..5
@@ -1016,7 +1016,7 @@ float	r_stereo_halfeye;	// world units
 
 float	VID_StereoSlider (void);
 qboolean VID_StereoEnable (qboolean enable);
-void	VID_StereoTarget (int eye);	// -1 left, +1 right, 0 both
+void	VID_StereoTarget (int eye);	// -1 left, +1 right
 
 qboolean V_RenderStereo (void)
 {
@@ -1048,8 +1048,7 @@ qboolean V_RenderStereo (void)
 	}
 
 	VectorCopy (org, r_refdef.vieworg);
-	r_stereo_eye = 0;
-	VID_StereoTarget (0);	// SCR_UpdateScreen draws the HUD per eye
+	r_stereo_eye = 0;	// SCR_UpdateScreen draws the HUD per eye
 	return true;
 }
 

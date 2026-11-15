@@ -93,6 +93,7 @@ cvar_t		gl_triplebuffer = {"gl_triplebuffer", "1", true };
 extern	cvar_t	crosshair;
 extern	cvar_t	r_stereo_hud;
 void	VID_StereoTarget (int eye);
+qboolean	VID_StereoEnable (qboolean enable);
 
 qboolean	scr_initialized;		// ready to draw
 
@@ -948,10 +949,13 @@ void SCR_UpdateScreen (void)
 			SCR_Draw2D ();
 		}
 		glLoadIdentity ();
-		VID_StereoTarget (0);
+		VID_StereoTarget (-1);
 	}
 	else
+	{	// no 3D view this frame (slider down, full console, between maps)
+		VID_StereoEnable (false);
 		SCR_Draw2D ();
+	}
 
 	V_UpdatePalette ();
 
