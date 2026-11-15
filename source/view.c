@@ -1009,6 +1009,7 @@ crosshair are drawn once and sit at screen depth.
 ==================
 */
 cvar_t	r_stereo_depth = {"r_stereo_depth", "3", true};	// 0 = off, 1..5
+cvar_t	r_stereo_hud = {"r_stereo_hud", "10", true};	// HUD pop-out, pixels
 
 int	r_stereo_eye;		// -1 left, +1 right, 0 mono
 float	r_stereo_halfeye;	// world units
@@ -1048,7 +1049,7 @@ qboolean V_RenderStereo (void)
 
 	VectorCopy (org, r_refdef.vieworg);
 	r_stereo_eye = 0;
-	VID_StereoTarget (0);	// HUD and menus: both eyes, screen depth
+	VID_StereoTarget (0);	// SCR_UpdateScreen draws the HUD per eye
 	return true;
 }
 
@@ -1138,6 +1139,7 @@ void V_Init (void)
 
 	Cvar_RegisterVariable (&lcd_x);
 	Cvar_RegisterVariable (&r_stereo_depth);
+	Cvar_RegisterVariable (&r_stereo_hud);
 	Cvar_RegisterVariable (&lcd_yaw);
 
 	Cvar_RegisterVariable (&v_centermove);
