@@ -101,9 +101,9 @@ void IN_Move (usercmd_t *cmd)
 	if (m_pitch.value < 0)
 		cstick.dy = -cstick.dy;
 	if (abs(cstick.dx) >= 10)
-		cl.viewangles[YAW] -= cstick.dx * csensitivity.value * 0.01f;
+		cl.viewangles[YAW] -= cstick.dx * csensitivity.value * 0.0115f;
 	if (abs(cstick.dy) >= 10)
-		cl.viewangles[PITCH] -= cstick.dy * csensitivity.value * 0.01f;
+		cl.viewangles[PITCH] -= cstick.dy * csensitivity.value * 0.0115f;
 
 	if (cl.viewangles[PITCH] > 80)
 		cl.viewangles[PITCH] = 80;
