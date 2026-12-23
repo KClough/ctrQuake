@@ -47,7 +47,9 @@ LIBS	:=  -lpicaGL -lvorbisidec -logg -lctru -lm
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
-PICAGL	?= $(TOPDIR)/../picaGL
+# picaGL: the submodule in ./picaGL (git submodule update --init; make -C picaGL),
+# else a checkout next to this folder; override with PICAGL=<path>
+PICAGL	?= $(if $(wildcard $(TOPDIR)/picaGL/Makefile),$(TOPDIR)/picaGL,$(TOPDIR)/../picaGL)
 LIBDIRS	:= $(CTRULIB) $(PICAGL) $(DEVKITPRO)/portlibs/3ds
 
 

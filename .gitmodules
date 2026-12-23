@@ -1,0 +1,4 @@
+[submodule "picaGL"]
+	path = picaGL
+	url = https://github.com/KClough/picaGL.git
+	branch = ctrquake-n3ds
