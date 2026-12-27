@@ -20,6 +20,6 @@ What's in it:
 - Circle Pad to move, C-stick and touch screen to look
 - Music from Ogg files, volume set by CD Music Volume in the options
 
-Tested so far: an earlier build of the 3D and the Circle Pad and C-stick controls was played on a New 3DS. The music and the HUD depth have only been checked in the Azahar emulator.
+Tested so far: the CIA from this release works on my New 3DS, including the music and the HUD depth. The game has not been played from start to finish.
 
 The 3DS port is masterfeizz's [ctrQuake](https://github.com/masterfeizz/ctrQuake) (`hardware-rendering` branch), drawn with [picaGL](https://github.com/masterfeizz/picaGL); the stereo support in picaGL is on [KClough/picaGL](https://github.com/KClough/picaGL/tree/ctrquake-n3ds). Quake is by id Software, released under the GPL.
