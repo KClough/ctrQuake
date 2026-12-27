@@ -2,9 +2,13 @@ Quake with stereoscopic 3D for the New Nintendo 3DS, using the GPU renderer: a w
 
 You need a New 3DS, New 3DS XL or New 2DS XL with custom firmware and the Homebrew Launcher, `/3ds/dspfirm.cdc` for sound (dumped with DSP1), and the data files from your own copy of Quake. The original 3DS has not been tested.
 
-Put these on the SD card, then start it from the Homebrew Launcher:
+There are two versions of the same game; pick one:
 
-- `/3ds/ctrQuake/ctrQuake.3dsx`
+- `ctrQuake.cia` puts Quake on the HOME menu: install it with FBI
+- `ctrQuake.3dsx` starts from the Homebrew Launcher: copy it to `/3ds/ctrQuake/ctrQuake.3dsx`
+
+Both need these on the SD card:
+
 - `/3ds/ctrQuake/id1/pak0.pak` and `/3ds/ctrQuake/id1/pak1.pak` (the full game; `pak0.pak` alone is the shareware episode)
 - optional music: `/3ds/ctrQuake/id1/music/track02.ogg` … `track11.ogg`
 

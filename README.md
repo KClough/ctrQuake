@@ -8,7 +8,11 @@ controls and Ogg music. A work in progress; no game data is included.
 Get `ctrQuake.3dsx` from the [Releases page](https://github.com/KClough/ctrQuake/releases).
 Put it in `/3ds/ctrQuake/` on the SD card, with your own Quake data in `/3ds/ctrQuake/id1/`
 (`pak0.pak`, `pak1.pak`, optional `music/trackNN.ogg`), and `/3ds/dspfirm.cdc` for sound.
-Start it from the Homebrew Launcher. Only tested on a New 3DS. The release notes have the
+Start it from the Homebrew Launcher.
+
+To have it on the HOME menu instead, install `ctrQuake.cia` with FBI. Builds from every push are
+under [Actions](https://github.com/KClough/ctrQuake/actions); the first release (v0.1.0) has only
+the `.3dsx`. Both use the same data folder. Only tested on a New 3DS. The release notes have the
 details.
 
 ## Build
@@ -22,6 +26,11 @@ With devkitARM, libctru and `3ds-libvorbisidec` (dkp-pacman), CI uses the Docker
 
 Output: `ctrQuake.3dsx`. picaGL is a submodule (KClough/picaGL, branch `ctrquake-n3ds`,
 with stereo targets); `PICAGL=<path>` uses another checkout.
+
+`cia/build.sh` then makes `ctrQuake.cia` (needs `makerom` from
+[Project_CTR](https://github.com/3DSGuy/Project_CTR)). Its banner (`cia/banner.bnr`) and icon use
+the Quad Damage model and the rune pickup sound from Quake, by id Software; they are not covered
+by the GPL.
 
 `make BUILD=build-test TARGET=ctrQuake-gpu-test STEREO_TEST_TOOLS=1` is a test build that saves
 both eyes as BMPs every 4 seconds when `sdmc:/3ds/ctrQuake/shots/` exists.

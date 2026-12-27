@@ -3,6 +3,8 @@
 build/
 build-test/
 *.3dsx
+*.cia
+*.sha256
 *.elf
 *.smdh
 *.map
